@@ -223,8 +223,9 @@ module Envimet::EnvimetInx
       return
     end
 
-    min_x = grid.other_info[:min_x]
-    min_y = grid.other_info[:min_y]
+    # lower left corner of the model: min_x and min_y are the centre of the first cell
+    min_x = grid.other_info[:min_x] - grid.dim_x / 2
+    min_y = grid.other_info[:min_y] - grid.dim_y / 2
 
     # Read location from SKP
     georeference = Sketchup.active_model.attribute_dictionaries["GeoReference"]

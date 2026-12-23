@@ -261,14 +261,16 @@ module Envimet::EnvimetInx
     def self.create_grid_from_group(group)
       bbox, others = get_grid_param_from_group(group)
 
-      # Shift to get centroid
-      dim_x = group.get_attribute(DICTIONARY, :dim_x)
-      dim_y = group.get_attribute(DICTIONARY, :dim_y)
+      # The attributes are in m, the model is in inches
+      dim_x = group.get_attribute(DICTIONARY, :dim_x).m
+      dim_y = group.get_attribute(DICTIONARY, :dim_y).m
 
+      # Shift by half a cell: the axes start at the centre of the first cell,
+      # and the distance of both points stays the size of all cells
       min_pt = Geom::Point3d.new(bbox.min.x + dim_x / 2, 
         bbox.min.y + dim_y / 2, 0)
-      max_pt =  Geom::Point3d.new(bbox.max.x - dim_x / 2, 
-        bbox.max.y - dim_y / 2, 0)
+      max_pt =  Geom::Point3d.new(bbox.max.x + dim_x / 2, 
+        bbox.max.y + dim_y / 2, 0)
 
       bbox = Geom::BoundingBox.new
       bbox.add([min_pt, max_pt])

@@ -66,14 +66,14 @@ module Envimet::EnvimetInx
       x, y, code,
       name="SKP PLANT3D")
     centroid = cmp.bounds.center
-    extended_grid_x_axis = grid.other_info[:x_axis] << grid.other_info[:x_axis].last + grid.dim_x
-    extended_grid_y_axis = grid.other_info[:y_axis] << grid.other_info[:y_axis].last + grid.dim_y
 
-    pixel_x = extended_grid_x_axis.find_index { |n| n >= centroid.x + x }
-    pixel_y = extended_grid_y_axis.find_index { |n| n >= centroid.y + y }
+    # min_x and min_y are the centre of the first cell, cells count from 1
+    pixel_x = ((centroid.x + x - grid.other_info[:min_x]) / grid.dim_x + 0.5).floor + 1
+    pixel_y = ((centroid.y + y - grid.other_info[:min_y]) / grid.dim_y + 0.5).floor + 1
 
-    if (pixel_x.nil?) ||
-      (pixel_y.nil?)
+    # outside the grid
+    unless pixel_x.between?(1, grid.other_info[:num_x]) &&
+      pixel_y.between?(1, grid.other_info[:num_y])
       return
     end
 
@@ -277,7 +277,9 @@ module Envimet::EnvimetInx
     # georeferenced check
     unless model.georeferenced?
       UI.messagebox("Model is not georeferenced.\n" \
-      "Please, fix location with Envimet Space.")
+        "Please, set the geo-location of the SketchUp model first. " \
+        "The envimet model was not created.")
+      return
     else
       UI.messagebox("Model is georeferenced.\n" \
         "Please, check only if reference longitude " \
