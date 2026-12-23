@@ -95,7 +95,7 @@
         "green sandy substrate": "02AGDS"
     },
     "soil": {
-        "DEFAULT": "CELLAR",
+        "DEFAULT": "0200SL",
         "Default soil profile underneath a building": "CELLAR",
         "LEGACY Default Unsealed Soil (Sandy Loam)": "010000",
         "Default Unsealed Soil (Sandy Loam)": "0200SL",
