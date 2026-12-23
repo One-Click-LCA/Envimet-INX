@@ -49,7 +49,7 @@ module Envimet::EnvimetInx
           "Dim X(m)", 
           "Dim Y(m)", 
           "Dim Z(m)",
-          "Rotation(0°-360° anticlockwise) [0.0 North]:"]
+          "Rotation(0°-360° clockwise) [0.0 North]:"]
         results = UI.inputbox(prompts, 
           defaults, 
           "Create Equidistant Grid")
@@ -91,7 +91,7 @@ module Envimet::EnvimetInx
           "Dim Z(m)", 
           "Start Telescope Height", 
           "Telescope",
-          "Rotation(0°-360° anticlockwise) [0.0 North]:"
+          "Rotation(0°-360° clockwise) [0.0 North]:"
         ]
         results = UI.inputbox(prompts, 
           defaults, 
@@ -311,7 +311,7 @@ module Envimet::EnvimetInx
     # Show rotation prompt
     def self.show_rotation_prompt
       prompts = [
-        "Rotation(0°-360° anticlockwise) [0.0 North]:"
+        "Rotation(0°-360° clockwise) [0.0 North]:"
       ]
       defaults = [0.0]
       options = []
