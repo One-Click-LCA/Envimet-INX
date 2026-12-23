@@ -12,7 +12,8 @@ module Envimet::EnvimetInx
       @longitude = longitude
       @reference_longitude = reference_longitude
       @rotation = rotation
-      @utm = {x: utm.x, y: utm.y, letter: utm.zone_letter}
+      @utm = {x: utm.x, y: utm.y, letter: utm.zone_letter,
+        zone: utm.zone_number}
 
     end
   end # end Location

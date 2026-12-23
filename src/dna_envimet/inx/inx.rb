@@ -108,10 +108,19 @@ module Envimet::EnvimetInx
           "soilProfileA" => "000000",
           "soilProfileB" => "000000"
         }
+        surrounding = Envimet::EnvimetInx.surrounding_area
+        surrounding_area = {
+          "useSurroundingArea" => surrounding[:use],
+          "borderLeft" => surrounding[:left],
+          "borderRight" => surrounding[:right],
+          "borderFront" => surrounding[:front],
+          "borderRear" => surrounding[:rear]
+        }
         location_data = {
           "modelRotation" => grid.other_info[:rotation].nil? ? \
             0.0 : grid.other_info[:rotation],
           "projectionSystem" => "UTM",
+          "UTMZone" => location.utm[:zone],
           "realworldLowerLeft_X" => location.utm[:x],
           "realworldLowerLeft_Y" => location.utm[:y],
           "locationName" => location.name,
@@ -152,6 +161,10 @@ module Envimet::EnvimetInx
         create_childs(root,
           "nestingArea",
           nesting_area)
+
+        create_childs(root,
+          "SurroundingArea",
+          surrounding_area)
 
         create_childs(root,
           "locationData",
@@ -223,6 +236,9 @@ module Envimet::EnvimetInx
             uuid = bld.get_attribute("ENVIMET", :ID)
             name = bld.get_attribute("ENVIMET", :name)
             bsf = bld.get_attribute("ENVIMET", :bsf)
+            # -1 and 0: not stated, also for the buildings of older models
+            indoor = bld.get_attribute("ENVIMET", :indoor, -1)
+            use = bld.get_attribute("ENVIMET", :use, 0)
 
             building_info = {
               "BuildingInternalNr" => uuid,
@@ -231,7 +247,9 @@ module Envimet::EnvimetInx
               "BuildingRoofMaterial" => roof_material,
               "BuildingFacadeGreening" => green_wall,
               "BuildingRoofGreening" => green_roof,
-              "ObserveBPS" => bsf
+              "ObserveBPS" => bsf,
+              "BuildingIndoorMode" => indoor,
+              "BuildingUse" => use
             }
             create_childs(root, "Buildinginfo", building_info)
           end

@@ -35,6 +35,36 @@ module Envimet::EnvimetInx
 
   end
 
+  # Surrounding area of the SketchUp model
+  # @return [Hash] use (1/0) and the urban structure of each border;
+  #   the standard of ENVI-met if it was never set
+  def self.surrounding_area
+    model = Sketchup.active_model
+    default = Prompt::URBAN_STRUCTURES.index(Prompt::DEFAULT_URBAN_STRUCTURE)
+
+    area = { use: model.get_attribute(DICTIONARY, :surrounding_use, 1) }
+    [:left, :right, :front, :rear].each do |border|
+      area[border] = model.get_attribute(DICTIONARY,
+        :"surrounding_#{border}", default)
+    end
+    area
+  end
+
+  # Edit the surrounding area; it is saved with the SketchUp model
+  # @example
+  #   Envimet::EnvimetInx.edit_surrounding_area
+  def self.edit_surrounding_area
+    input = Prompt.show_surrounding_prompt(surrounding_area)
+    return unless input
+
+    model = Sketchup.active_model
+    model.start_operation("Surrounding Area", true)
+    input.each do |key, value|
+      model.set_attribute(DICTIONARY, :"surrounding_#{key}", value)
+    end
+    model.commit_operation
+  end
+
   # Show envimet inspector
   def self.display_inspector
     model = Sketchup.active_model
@@ -94,12 +124,16 @@ module Envimet::EnvimetInx
         gwall = grp.get_attribute(DICTIONARY, :gwall)
         groof = grp.get_attribute(DICTIONARY, :groof)
         bsf = grp.get_attribute(DICTIONARY, :bsf)
+        indoor = grp.get_attribute(DICTIONARY, :indoor, -1)
+        use = grp.get_attribute(DICTIONARY, :use, 0)
         details = [
           "WALL: #{wall}", 
           "ROOF: #{roof}", 
           "GREEN WALL: #{gwall}", 
           "GREEN ROOF: #{groof}",
-          "BSF: #{bsf}"
+          "BSF: #{bsf}",
+          "INDOOR CLIMATE: #{Prompt::INDOOR_MODES.key(indoor)}",
+          "USE: #{Prompt::BUILDING_USES.key(use)}"
         ].join(" | ") 
         tot_buildings += 1
       when "grid"

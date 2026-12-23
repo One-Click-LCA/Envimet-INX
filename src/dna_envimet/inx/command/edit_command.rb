@@ -34,7 +34,7 @@ module Envimet::EnvimetInx
     input = Prompt.show_building_prompt
     return if input.to_a.empty?
     
-    name, wall, roof, gwall, groof, bsf = input
+    name, wall, roof, gwall, groof, bsf, indoor, use = input
     
     model.start_operation("Edit Building", true)
     # Set group properties
@@ -45,6 +45,8 @@ module Envimet::EnvimetInx
       obj.set_attribute(DICTIONARY, :gwall, gwall)
       obj.set_attribute(DICTIONARY, :groof, groof)
       obj.set_attribute(DICTIONARY, :bsf, bsf)
+      obj.set_attribute(DICTIONARY, :indoor, indoor)
+      obj.set_attribute(DICTIONARY, :use, use)
     end
     model.selection.clear
     model.commit_operation

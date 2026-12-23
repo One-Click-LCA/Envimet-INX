@@ -1,6 +1,91 @@
 module Envimet::EnvimetInx
   module Prompt
 
+    # Urban structures of the surrounding area. The position in the list is the
+    # number in the INX file (TUrbanStructure of ENVI-met): append only.
+    URBAN_STRUCTURES = [
+      "Compact high-rise",
+      "Compact mid-rise",
+      "Compact low-rise",
+      "Open high-rise",
+      "Open mid-rise",
+      "Open low-rise",
+      "Lightweight low-rise",
+      "Large low-rise",
+      "Sparsely built",
+      "Heavy industry",
+      "European perimeter block",
+      "Open row housing",
+      "Historic dense core / old town",
+      "Dense high-rise residential (tower blocks)",
+      "Dense low-rise vernacular (shophouse / hutong)",
+      "Downtown high-rise core (CBD)",
+      "Detached suburban housing",
+      "Urban park / green space",
+      "Dense trees / forest",
+      "Scattered trees",
+      "Bush, scrub",
+      "Low plants / grassland",
+      "Cropland / agriculture",
+      "Wetland / marsh",
+      "Bare soil or sand",
+      "Bare rock or paved",
+      "Open water"
+    ].freeze
+    # What ENVI-met assumes for a file without a surrounding area
+    DEFAULT_URBAN_STRUCTURE = "Compact mid-rise"
+
+    # Indoor climate of a building and its number in the INX file
+    INDOOR_MODES = {
+      "Use the setting for the whole simulation" => -1,
+      "Free-running - no heating, no cooling" => 0,
+      "Heated, windows can be opened" => 1,
+      "Mixed mode - windows first, cooling as backup" => 2,
+      "Fully conditioned - sealed, heated and cooled" => 3
+    }.freeze
+
+    # Use of a building and its number in the INX file
+    BUILDING_USES = {
+      "Not stated - mixed use" => 0,
+      "Residential - occupied 17:00 to 08:00" => 1,
+      "Office - occupied 08:00 to 17:00" => 2,
+      "Hall / single storey - warehouse, sports hall, church" => 4
+    }.freeze
+
+    # UI of the surrounding area
+    # @param values [Hash] current values, nil for the standard ones
+    # @return [Hash] use, left, right, front and rear; nil if cancelled
+    def self.show_surrounding_prompt(values=nil)
+      default = URBAN_STRUCTURES.index(DEFAULT_URBAN_STRUCTURE)
+      values ||= { use: 1, left: default, right: default,
+        front: default, rear: default }
+      borders = [:left, :right, :front, :rear]
+
+      prompts = [
+        "Use surrounding area (Y/N)",
+        "Left border (West)",
+        "Right border (East)",
+        "Front border (South)",
+        "Rear border (North)"
+      ]
+      defaults = [values[:use] == 1 ? "Y" : "N"] +
+        borders.map { |b| URBAN_STRUCTURES[values[b]] }
+      options = ["Y|N"] + [URBAN_STRUCTURES.join("|")] * 4
+
+      input = UI.inputbox(prompts,
+        defaults,
+        options,
+        "Surrounding Area",
+        MB_OK)
+      return unless input
+
+      res = { use: input.first == "Y" ? 1 : 0 }
+      borders.each_with_index do |b, i|
+        res[b] = URBAN_STRUCTURES.index(input[i + 1])
+      end
+      res
+    end
+
     def self.get_grid_selection
       prompts = [
         "Type",
@@ -169,6 +254,8 @@ module Envimet::EnvimetInx
         "Green Wall Material", 
         "Green Roof Material",
         "BSF (Y/N)",
+        "Indoor Climate",
+        "Building Use",
         "[OPTIONAL] Custom Wall Material Code (E.g. 0000CM)",
         "[OPTIONAL] Custom Roof Material Code (E.g. 0000CM)",
         "[OPTIONAL] Custom Green Wall Material Material Code (E.g. 0000CM)",
@@ -182,6 +269,8 @@ module Envimet::EnvimetInx
         "DEFAULT",
         "DEFAULT",
         "N",
+        INDOOR_MODES.keys.first,
+        BUILDING_USES.keys.first,
         "000000",
         "000000",
         "000000",
@@ -193,7 +282,9 @@ module Envimet::EnvimetInx
         wall.join("|"), 
         greening.join("|"), 
         greening.join("|"),
-        "Y|N"
+        "Y|N",
+        INDOOR_MODES.keys.join("|"),
+        BUILDING_USES.keys.join("|")
       ]
 
       input = UI.inputbox(prompts, 
@@ -203,7 +294,7 @@ module Envimet::EnvimetInx
         MB_OK)
 
       if input && !input.join.empty?
-        n, w, r, gw, gr, ibsf, cw, cr, cgw, cgr = input
+        n, w, r, gw, gr, ibsf, indoor, use, cw, cr, cgw, cgr = input
 
         w = is_custom_code_correct?(cw) ? cw \
           : Envimet::EnvimetInx.preparation.materials[keyword][w]
@@ -218,7 +309,7 @@ module Envimet::EnvimetInx
 
         UI.messagebox("[ENVIMET]: Building #{n} #{w} #{r} #{gw} #{gr}")
 
-        return n, w, r, gw, gr, bsf
+        return n, w, r, gw, gr, bsf, INDOOR_MODES[indoor], BUILDING_USES[use]
       end
     end
 

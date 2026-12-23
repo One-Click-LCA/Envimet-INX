@@ -89,6 +89,15 @@ module Envimet::EnvimetInx
     toolbar.add_separator
 
     # Edit
+    # surrounding area
+    cmd = UI::Command.new("Surrounding Area") do
+      edit_surrounding_area
+    end
+    cmd.tooltip = "Surrounding Area"
+    cmd.status_bar_text = "Set the urban structure around the model area."
+    cmd.small_icon = cmd.large_icon = "res/icon/location.png"
+    toolbar = toolbar.add_item(cmd)
+
     # edit grid
     cmd = UI::Command.new("Edit Grid") do
       edit_grid
