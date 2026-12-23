@@ -21,7 +21,8 @@ Install *rbz from [Sketchup Extension Warehouse](https://extensions.sketchup.com
 ## Features:
 - Create envimet objects: building, plant2D, plant3D, soil, terrain, receptor, source
 - Delete envimet objects
-- Read geo-location of Sketchup
+- Read geo-location of Sketchup, incl. the UTM zone
+- Surrounding area; indoor climate and use of the buildings
 - Export INX model
 - Standalone system library
 - Convert automatically to meters other units of measure
@@ -29,3 +30,6 @@ Install *rbz from [Sketchup Extension Warehouse](https://extensions.sketchup.com
 ## Limits:
 - 2.5D Modeling only
 - Project library based on free-form input
+
+## Update the material lists:
+`python tools/update_materials.py <ENVI-met>/sys.basedata/database.edb <ENVI-met version>`
